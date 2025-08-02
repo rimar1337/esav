@@ -1,0 +1,51 @@
+{
+  "jetstream_url": "wss://jetstream2.us-west.bsky.network/subscribe",
+  "es_url": "http://localhost:9200",
+  "record_types": ["xyz.statusphere.status", "com.example.test.esav"],
+  "index_name": "appview-poc",
+  "serve_port": "8370",
+  "index_fields": {
+    "xyz.statusphere.status": {
+      "status": {
+        "id": "status",
+        "type": "text"
+      }
+    },
+    "com.example.test.esav": {
+      "text": {
+        "id": "text",
+        "type": "text"
+      },
+      "reply.parent.uri": {
+        "id": "reply.parent.uri",
+        "type": "keyword"
+      },
+      "reply.root.uri": {
+        "id": "reply.root.uri",
+        "type": "keyword"
+      }
+    },
+    "app.bsky.feed.post": {
+      "text": {
+        "id": "text",
+        "type": "text"
+      },
+      "reply.parent.uri": {
+        "id": "reply.parent.uri",
+        "type": "keyword"
+      },
+      "reply.root.uri": {
+        "id": "reply.root.uri",
+        "type": "keyword"
+      }
+    },
+    "app.bsky.feed.like": {
+      "subject.uri":{
+        "id": "subject.uri",
+        "type": "keyword"
+      }
+    }
+  }
+}
+
+

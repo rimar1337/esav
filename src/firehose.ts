@@ -24,7 +24,7 @@ export async function startFirehose(config: AppConfig) {
 
     if (!config.record_types.includes(collection)) return;
 
-    if (opType === "create" || opType === "edit") {
+    if (opType === "create" || opType === "update") {
       await indexDocument(config, aturi, record, cid, indexedAt);
     } else if (opType === "delete") {
       await deleteDocument(config, aturi);

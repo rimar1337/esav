@@ -12,4 +12,4 @@ you need elasticsearch configured and running first though, good luck with that
 ## ForumTest, built with ESAV
 
 check it out here -> [https://forumtest.whey.party](https://forumtest.whey.party)  
-repo: [https://tangled.sh/@whey.party/esav](https://tangled.sh/@whey.party/esav)
+repo: [https://tangled.sh/@whey.party/forumtest](https://tangled.sh/@whey.party/forumtest)

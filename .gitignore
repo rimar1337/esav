@@ -1,2 +1,3 @@
 deno.lock
 reindex.sh
+scripts/reindex.ts

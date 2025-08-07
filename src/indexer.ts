@@ -9,6 +9,25 @@ function atUriParts(uri: string) {
   };
 }
 
+function flattenValues(input: unknown): unknown[] {
+  const result: unknown[] = [];
+
+  function recurse(value: unknown) {
+    if (value === null || typeof value !== "object") {
+      result.push(value);
+    } else if (Array.isArray(value)) {
+      for (const item of value) recurse(item);
+    } else if (value) {
+      for (const key in value) {
+        recurse((value as Record<string, unknown>)[key]);
+      }
+    }
+  }
+
+  recurse(input);
+  return result;
+}
+
 export async function ensureIndexMapping(config: AppConfig) {
   const properties: Record<string, any> = {};
 
@@ -46,8 +65,10 @@ function extractIndexedFields(
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
-  for (const [jsonPath, { id }] of Object.entries(indexSpec)) {
-    const pathSegments = jsonPath.split(".");
+  for (const [rawPath, { id }] of Object.entries(indexSpec)) {
+    const [path, modifier] = rawPath.split("#");
+    const pathSegments = path.split(".");
+
     let value = record;
     for (const segment of pathSegments) {
       if (typeof value !== "object" || value === null) {
@@ -57,7 +78,14 @@ function extractIndexedFields(
       value = value[segment];
     }
 
-    if (value !== undefined) {
+    if (value === undefined) continue;
+
+    if (modifier === "flatten") {
+      const flattened = flattenValues(value);
+      if (flattened.length > 0) {
+        result[id] = flattened;
+      }
+    } else {
       result[id] = value;
     }
   }
@@ -65,10 +93,17 @@ function extractIndexedFields(
   return result;
 }
 
+export type IndexerEvent = 
+  | { type: 'index'; uri: string; data: Record<string, unknown> }
+  | { type: 'delete'; uri: string };
+
+export type OnEventCallback = (event: IndexerEvent) => Promise<void> | void;
+
 export async function indexDocument(
   config: AppConfig,
+  onEvent: OnEventCallback,
   uri: string,
-  record: any,
+  record: Record<string, unknown>,
   cid: string,
   indexedAt: string
 ) {
@@ -76,7 +111,7 @@ export async function indexDocument(
   const recordType = collection;
 
   const indexSpec = config.index_fields?.[recordType];
-  if (!indexSpec) return; // skip if record type not configured
+  //if (!indexSpec) return;
 
   const indexedFields = extractIndexedFields(record, indexSpec);
 
@@ -103,19 +138,32 @@ export async function indexDocument(
       body: JSON.stringify(body),
     }
   );
+  await onEvent({
+    type: 'index',
+    uri,
+    data: body
+  });
 
   if (!res.ok) {
     console.error("Indexing failed:", await res.text());
   }
 }
 
-export async function deleteDocument(config: AppConfig, uri: string) {
+export async function deleteDocument(
+  config: AppConfig, 
+  onEvent: OnEventCallback, 
+  uri: string
+) {
   const res = await fetch(
     `${config.es_url}/${config.index_name}/_doc/${encodeURIComponent(uri)}`,
     {
       method: "DELETE",
     }
   );
+  await onEvent({
+    type: 'delete',
+    uri
+  });
 
   if (!res.ok && res.status !== 404) {
     console.error("Delete failed:", await res.text());

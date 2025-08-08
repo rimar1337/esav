@@ -68,7 +68,7 @@ export function setupXRPCServer(config: AppConfig) {
           const handle = searchParams.get("handle");
           const did = searchParams.get("did");
           const clientCid = searchParams.get("cid");
-          const includePfp = searchParams.get("includePfp");
+          const includeBskyProfile = searchParams.get("includeBskyProfile");
 
           if (!handle && !did) {
             return new Response("handle or did parameter is required", {
@@ -86,8 +86,8 @@ export function setupXRPCServer(config: AppConfig) {
             ...identity,
           };
 
-          if (includePfp) {
-            finalResponse.pfp = await getPfpUrl(identity.pdsUrl, identity.did);
+          if (includeBskyProfile) {
+            finalResponse.profile = await getProfileRecord(identity.pdsUrl, identity.did);
           }
 
           const newCid = await computeCid(finalResponse);
@@ -513,7 +513,7 @@ async function resolveWithHandleOrDid({
   }
 }
 
-async function getPfpUrl(
+async function getProfileRecord(
   pdsUrl: string,
   did: string
 ): Promise<string | undefined> {
@@ -527,11 +527,11 @@ async function getPfpUrl(
       return undefined;
     }
     const data = await response.json();
-    const cid = data?.value?.avatar?.ref?.["$link"];
-    const pfpurl = `${pdsUrl}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${cid}`;
-    return pfpurl;
+    //const cid = data?.value?.avatar?.ref?.["$link"];
+    //const pfpurl = `${pdsUrl}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${cid}`;
+    return data.value;
   } catch (error) {
-    console.error(`Error fetching PFP for ${did}:`, error);
+    console.error(`Error fetching profile record for ${did}:`, error);
     return undefined;
   }
 }

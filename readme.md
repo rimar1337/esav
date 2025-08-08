@@ -94,11 +94,11 @@ fetch `https://esav.whey.party/xrpc/party.whey.esav.resolveIdentity`
 with these params:
     -   `did`: The DID of the user.
     -   `handle`: The handle of the user.
-    -   `includePfp` (optional): `true` to include the PFP URL.
+    -   `includeBskyProfile` (optional): `true` to include the the entire bsky profile object as well.
 
 **Example Request:**
 
-`https://esav.whey.party/xrpc/party.whey.esav.resolveIdentity?did=did:web:did12.whey.party&includePfp=true`
+`https://esav.whey.party/xrpc/party.whey.esav.resolveIdentity?did=did:plc:cjfima2v3vnyfuzieu7bvjx7&includeBskyProfile=true`
 
 gets me
 
@@ -106,10 +106,31 @@ gets me
 
 ```json
 {
-  "did":"did:web:did12.whey.party",
+  "did":"did:plc:cjfima2v3vnyfuzieu7bvjx7",
   "pdsUrl":"https://pds-nd.whey.party",
-  "handle":"dw.whey.party",
-  "pfp":"https://pds-nd.whey.party/xrpc/com.atproto.sync.getBlob?did=did:web:did12.whey.party&cid=bafkreibesqir3254ee3natyi3tadhmcjqyyeukoiqxsctsru7z3j4ws4mm"
+  "handle":"forumtest.whey.party",
+  "profile": {
+    "$type": "app.bsky.actor.profile",
+    "avatar": {
+      "$type": "blob",
+      "ref": {
+        "$link": "bafkreiabb6nrbpgguh5xaake3shoyxh2i7lyj7nj7j3ejk77hdlvt4lhmu"
+      },
+      "mimeType": "image/png",
+      "size": 35262
+    },
+    "banner": {
+      "$type": "blob",
+      "ref": {
+        "$link": "bafkreieupktgazj4vxuxbj6dyf4trvltgok5ukdsnvvblsqqw26cmsvn7y"
+      },
+      "mimeType": "image/jpeg",
+      "size": 931415
+    },
+    "createdAt": "2025-08-04T06:27:34.561Z",
+    "description": "ForumTest discussion and development",
+    "displayName": "ForumTest"
+  }
 }
 ```
 

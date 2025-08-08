@@ -50,6 +50,20 @@ export function matchDocAgainstQuery(doc: Record<string, unknown>, query: QueryC
         break;
       }
 
+      case 'terms': {
+          const [field, queryValues] = Object.entries(clauseValue as object)[0];
+          if (!Array.isArray(queryValues)) return false; 
+
+          const docValue = getSafeField(doc, field);
+          if (docValue === undefined) return false;
+
+          if (Array.isArray(docValue)) {
+              return docValue.some(v => queryValues.includes(v));
+          } else {
+              return queryValues.includes(docValue);
+          }
+      }
+
       case 'match': {
         const [field, value] = Object.entries(clauseValue as object)[0];
         const fieldValue = getSafeField(doc, field);

@@ -4,15 +4,20 @@ import { indexDocument, deleteDocument, type OnEventCallback } from "./indexer.t
 interface FirehoseOptions {
   config: AppConfig;
   onEvent: OnEventCallback;
+  forcedCursor?: string;
 }
 
-export function startFirehose({ config, onEvent }: FirehoseOptions) {
+export function startFirehose({ config, onEvent, forcedCursor }: FirehoseOptions) {
   let lastCursor: number | null = null;
 
   const connect = () => {
     const url = new URL(config.jetstream_url);
     if (lastCursor !== null) {
       url.searchParams.set("cursor", lastCursor.toString());
+    }
+    if (forcedCursor) {
+      console.log("using forced cursor: ", forcedCursor)
+      url.searchParams.set("cursor", forcedCursor);
     }
 
     const ws = new WebSocket(url.toString());
